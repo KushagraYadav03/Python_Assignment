@@ -1,10 +1,10 @@
 # Python Assignment
 
-Ye project Python ke teen practical concepts cover karta hai:
+This project demonstrates three practical Python concepts:
 
-- REST API se data lena aur SQLite database mein save karna
-- API data ka analysis aur Matplotlib bar chart banana
-- CSV file se data import karke SQLite database mein save karna
+- Fetching data from a REST API and saving it to a SQLite database
+- Analyzing API data and creating a bar chart with Matplotlib
+- Importing CSV data into a SQLite database
 
 ## Project Structure
 
@@ -33,13 +33,13 @@ Python_Assignment/
 
 ## Installation
 
-Project folder mein terminal open karein aur packages install karein:
+Open a terminal in the project folder and install the packages:
 
 ```powershell
 python -m pip install requests matplotlib
 ```
 
-Virtual environment use karna ho to:
+To use a virtual environment:
 
 ```powershell
 python -m venv .venv
@@ -49,42 +49,42 @@ python -m pip install requests matplotlib
 
 ## Run the Projects
 
-### 1. Book API aur Database
+### 1. Book API and Database
 
-Open Library API se programming books fetch karta hai aur SQLite database mein save karta hai.
+This script fetches programming books from the Open Library API and saves them to a SQLite database.
 
 ```powershell
 python database\books_api.py
 ```
 
-Data [database/books.db](/C:/Users/kusha/Desktop/Python_Assignment/database/books.db) mein save hota hai.
+The data is saved in [database/books.db](/C:/Users/kusha/Desktop/Python_Assignment/database/books.db).
 
 ### 2. Student Scores Visualization
 
-API se student scores fetch karta hai, average calculate karta hai aur bar chart generate karta hai.
+This script fetches student scores from an API, calculates the average score, and generates a bar chart.
 
 ```powershell
 cd student_scores
 python student_scores.py
 ```
 
-Chart [student_scores/student_scores.png](/C:/Users/kusha/Desktop/Python_Assignment/student_scores/student_scores.png) mein save hota hai.
+The chart is saved as [student_scores/student_scores.png](/C:/Users/kusha/Desktop/Python_Assignment/student_scores/student_scores.png).
 
 ### 3. CSV Import
 
-`users.csv` file read karke valid records SQLite database mein import karta hai.
+This script reads `users.csv` and imports valid records into a SQLite database.
 
 ```powershell
 python csv_import\csv_import.py
 ```
 
-Data [csv_import/users.db](/C:/Users/kusha/Desktop/Python_Assignment/csv_import/users.db) mein save hota hai.
+The data is saved in [csv_import/users.db](/C:/Users/kusha/Desktop/Python_Assignment/csv_import/users.db).
 
 ## Database Tables
 
 ### Books
 
-`database/books.db` mein `books` table:
+The `database/books.db` database contains the `books` table:
 
 - `id`
 - `title`
@@ -93,7 +93,7 @@ Data [csv_import/users.db](/C:/Users/kusha/Desktop/Python_Assignment/csv_import/
 
 ### Users
 
-`csv_import/users.db` mein `users` table:
+The `csv_import/users.db` database contains the `users` table:
 
 - `id`
 - `name`
