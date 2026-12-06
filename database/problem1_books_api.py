@@ -3,17 +3,14 @@ import requests
 import sqlite3
 from pathlib import Path
 
-DATABASE_PATH = Path(__file__).parent / "books.db"
-
-API_URL = "https://openlibrary.org/subjects/programming.json?limit=10"
+db_path = Path(__file__).parent / "books.db"
+url = "https://openlibrary.org/subjects/programming.json?limit=10"
 
 
 def create_database():
-    connection = sqlite3.connect(DATABASE_PATH)
+    conn = sqlite3.connect(db_path)
 
-    cursor = connection.cursor()
-
-    cursor.execute("""
+    conn.execute("""
         CREATE TABLE IF NOT EXISTS books (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL UNIQUE,
@@ -22,19 +19,17 @@ def create_database():
         )
     """)
 
-    connection.commit()
-
-    return connection
+    conn.commit()
+    return conn
 
 
 def fetch_books():
-    print("Fetching books from API...")
+    print("Fetching books...")
 
-    response = requests.get(API_URL, timeout=30)
+    response = requests.get(url, timeout=30)
     response.raise_for_status()
 
     data = response.json()
-
     books = []
 
     for book in data.get("works", []):
@@ -44,11 +39,12 @@ def fetch_books():
             continue
 
         authors = book.get("authors", [])
-
         author_names = ", ".join(
-            author.get("name", "Unknown")
-            for author in authors
-        ) or "Unknown"
+            author.get("name", "Unknown") for author in authors
+        )
+
+        if not author_names:
+            author_names = "Unknown"
 
         year = book.get("first_publish_year")
 
@@ -57,25 +53,21 @@ def fetch_books():
     return books
 
 
-def save_books(connection, books):
-    cursor = connection.cursor()
+def save_books(conn, books):
+    cursor = conn.cursor()
 
     cursor.executemany("""
-        INSERT OR IGNORE INTO books (
-            title,
-            author,
-            publication_year
-        )
+        INSERT OR IGNORE INTO books (title, author, publication_year)
         VALUES (?, ?, ?)
     """, books)
 
-    connection.commit()
+    conn.commit()
 
-    print(f"\n{cursor.rowcount} new books saved successfully.")
+    print(f"{cursor.rowcount} new books added.")
 
 
-def display_books(connection):
-    cursor = connection.cursor()
+def display_books(conn):
+    cursor = conn.cursor()
 
     cursor.execute("""
         SELECT id, title, author, publication_year
@@ -83,44 +75,43 @@ def display_books(connection):
         ORDER BY id
     """)
 
-    records = cursor.fetchall()
+    books = cursor.fetchall()
 
     print("\n========== BOOK RECORDS ==========")
 
-    for book in records:
+    for book in books:
         print(f"\nID: {book[0]}")
         print(f"Title: {book[1]}")
         print(f"Author: {book[2]}")
         print(f"Publication Year: {book[3] or 'Unknown'}")
 
-    print(f"\nTotal books in database: {len(records)}")
+    print(f"\nTotal books: {len(books)}")
 
 
 def main():
-    connection = None
+    conn = None
 
     try:
-        connection = create_database()
+        conn = create_database()
 
         books = fetch_books()
 
         if not books:
-            print("No books found in API response.")
+            print("No books found.")
             return
 
-        save_books(connection, books)
+        save_books(conn, books)
+        display_books(conn)
 
-        display_books(connection)
+    except requests.RequestException as e:
+        print("API Error:", e)
 
-    except requests.RequestException as error:
-        print(f"API Error: {error}")
-
-    except sqlite3.Error as error:
-        print(f"Database Error: {error}")
+    except sqlite3.Error as e:
+        print("Database Error:", e)
 
     finally:
-        if connection:
-            connection.close()
+        if conn:
+            conn.close()
 
 
 if __name__ == "__main__":

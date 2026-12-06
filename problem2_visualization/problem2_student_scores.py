@@ -2,7 +2,8 @@
 import requests
 import matplotlib.pyplot as plt
 
-API_URL = (
+
+url = (
     "https://databasesample.com/mock/"
     "curriculum-mapping-and-alignment-tool/"
     "student_performances"
@@ -10,10 +11,10 @@ API_URL = (
 
 
 def fetch_student_data():
-    print("Fetching student scores from API...")
+    print("Fetching student data...")
 
     response = requests.get(
-        API_URL,
+        url,
         params={
             "_page": 1,
             "_limit": 10,
@@ -27,57 +28,65 @@ def fetch_student_data():
     records = response.json()
 
     if not isinstance(records, list):
-        raise ValueError("Invalid API response.")
+        raise ValueError("Invalid API response")
 
     students = []
 
     for record in records:
-        student_details = record.get("student", {})
+        student_info = record.get("student", {})
 
-        if not isinstance(student_details, dict):
-            student_details = {}
+        if not isinstance(student_info, dict):
+            student_info = {}
 
-        student = {
-            "name": student_details.get(
-                "full_name",
-                f"Student {record['student_id']}"
-            ),
-            "score": float(record["score"])
-        }
+        name = student_info.get(
+            "full_name",
+            f"Student {record['student_id']}"
+        )
 
-        students.append(student)
+        score = float(record["score"])
+
+        students.append({
+            "name": name,
+            "score": score
+        })
 
     return students
 
 
 def calculate_average(students):
-    total_score = sum(student["score"] for student in students)
+    total = sum(student["score"] for student in students)
 
-    return total_score / len(students)
+    average = total / len(students)
+
+    return average
 
 
 def display_students(students, average):
-    print("\n========== STUDENT TEST SCORES ==========")
+    print("\n========== STUDENT SCORES ==========")
 
     for student in students:
-        print(f"Student: {student['name']}")
-        print(f"Score: {student['score']}")
-        print("-" * 35)
+        print("Student:", student["name"])
+        print("Score:", student["score"])
+        print("-" * 30)
 
     print(f"\nAverage Score: {average:.2f}")
 
 
 def create_bar_chart(students):
-    names = [student["name"] for student in students]
-    scores = [student["score"] for student in students]
+    names = []
+    scores = []
+
+    for student in students:
+        names.append(student["name"])
+        scores.append(student["score"])
 
     plt.figure(figsize=(12, 6))
 
     plt.bar(names, scores)
 
     plt.xlabel("Student Names")
-    plt.ylabel("Test Scores")
-    plt.title("Student Test Scores Visualization")
+    plt.ylabel("Scores")
+    plt.title("Student Performance")
 
     plt.xticks(rotation=45, ha="right")
     plt.ylim(0, 110)
@@ -85,7 +94,7 @@ def create_bar_chart(students):
     plt.tight_layout()
     plt.savefig("student_scores.png")
 
-    print("\nBar chart saved successfully!")
+    print("\nChart saved successfully.")
 
     plt.show()
 
@@ -95,7 +104,7 @@ def main():
         students = fetch_student_data()
 
         if not students:
-            print("No student data found.")
+            print("No student records found.")
             return
 
         average = calculate_average(students)
@@ -104,11 +113,11 @@ def main():
 
         create_bar_chart(students)
 
-    except requests.RequestException as error:
-        print(f"API Error: {error}")
+    except requests.RequestException as e:
+        print("API Error:", e)
 
-    except (KeyError, TypeError, ValueError) as error:
-        print(f"Data Processing Error: {error}")
+    except (KeyError, TypeError, ValueError) as e:
+        print("Data Error:", e)
 
 
 if __name__ == "__main__":
