@@ -1,100 +1,118 @@
 # Python Assignment
 
-This project demonstrates three practical Python concepts:
+This repository contains Python scripts for solving three exercises under Problem Statement 1:
 
-- Fetching data from a REST API and saving it to a SQLite database
-- Analyzing API data and creating a bar chart with Matplotlib
-- Importing CSV data into a SQLite database
+1. Get programming book information from the Open Library API, save it in a SQLite database and display the records.
+2. Fetch student scores from a REST API, calculate the average score and create a bar chart to show student performance.
+3. Read user information from a CSV file and save it into a SQLite database.
 
-## Project Structure
+## Project Directory
 
 ```text
 Python_Assignment/
-|-- database/
-|   |-- books_api.py
-|   `-- books.db
-|-- student_scores/
+|
+|-- Problem-Statement-1/
+|   |-- api_books.py
 |   |-- student_scores.py
-|   `-- student_scores.png
-|-- csv_import/
-|   |-- csv_import.py
-|   |-- users.csv
-|   `-- users.db
+|   |-- student_scores_api.py
+|   |-- csv_to_sqlite.py
+|   |-- test_student_scores.py
+|   `-- users.csv
+|
+|-- Problem-Statement-2/
+|   `-- answers.md
+|
+|-- Problem-Statement-3/
+|   `-- project.md
+|
+|-- requirements.txt
 `-- README.md
 ```
 
+Problem Statements 2 and 3 also include my thoughts and understanding of the overall project.
+
 ## Requirements
 
-- Python 3
-- Internet connection
-- Required Python packages:
-  - `requests`
-  - `matplotlib`
+You need Python 3 installed on your system. Internet access is required to fetch book data from Open Library. The student score example also uses a small local REST API to provide sample student records.
 
-## Installation
-
-Open a terminal in the project folder and install the packages:
-
-```powershell
-python -m pip install requests matplotlib
-```
-
-To use a virtual environment:
+First, create and activate a virtual environment and install the required packages.
 
 ```powershell
 python -m venv .venv
+
 .venv\Scripts\Activate.ps1
-python -m pip install requests matplotlib
+
+python -m pip install -r requirements.txt
 ```
 
-## Run the Projects
+## Running the scripts
 
-### 1. Book API and Database
+All commands should be executed from the root directory of the repository.
 
-This script fetches programming books from the Open Library API and saves them to a SQLite database.
+### 1. Books API and SQLite
 
 ```powershell
-python database\books_api.py
+python Problem-Statement-1\api_books.py
 ```
 
-The data is saved in [database/books.db](/C:/Users/kusha/Desktop/Python_Assignment/database/books.db).
+This script gets programming book data from the Open Library subjects API and saves it in a SQLite database.
 
-### 2. Student Scores Visualization
+The database file will be created at:
 
-This script fetches student scores from an API, calculates the average score, and generates a bar chart.
+```text
+Problem-Statement-1\books.db
+```
+
+The script also avoids saving duplicate records for the same book title and prints the retrieved information on the screen.
+
+### 2. Student scores
+
+First, open a separate PowerShell window and start the local REST API. Keep it running while executing the next script.
 
 ```powershell
-cd student_scores
-python student_scores.py
+python Problem-Statement-1\student_scores_api.py
 ```
 
-The chart is saved as [student_scores/student_scores.png](/C:/Users/kusha/Desktop/Python_Assignment/student_scores/student_scores.png).
-
-### 3. CSV Import
-
-This script reads `users.csv` and imports valid records into a SQLite database.
+Now, open another PowerShell window, go to the repository root and run:
 
 ```powershell
-python csv_import\csv_import.py
+$env:STUDENT_SCORES_API_URL = "http://127.0.0.1:8000/student_performances"
+
+python Problem-Statement-1\student_scores.py
 ```
 
-The data is saved in [csv_import/users.db](/C:/Users/kusha/Desktop/Python_Assignment/csv_import/users.db).
+This will fetch the student records, calculate the average score and generate a bar chart showing student performance.
 
-## Database Tables
+The chart will be saved as:
 
-### Books
+```text
+Problem-Statement-1\student_scores.png
+```
 
-The `database/books.db` database contains the `books` table:
+If you want to use another REST API, you can change the URL using the same environment variable.
 
-- `id`
-- `title`
-- `author`
-- `publication_year`
+The API is expected to return a JSON list containing student scores. It can also include `student_id` and `student.full_name` fields.
 
-### Users
+### 3. CSV to SQLite
 
-The `csv_import/users.db` database contains the `users` table:
+```powershell
+python Problem-Statement-1\csv_to_sqlite.py
+```
 
-- `id`
-- `name`
-- `email`
+This script reads user information from `users.csv` and stores it in a SQLite database.
+
+The CSV file should contain `name` and `email` columns. Records with an email address that already exists are skipped to avoid duplicates.
+
+### 4. Running tests
+
+To run the student score unit tests, use:
+
+```powershell
+python -m unittest discover -s Problem-Statement-1 -p "test_*.py"
+```
+
+This runs the available test files and displays the test results in the terminal.
+
+## Generated files
+
+The database files, generated chart, Python cache files and virtual environment are created while running the scripts. These generated files and the virtual environment are not included in version control.
